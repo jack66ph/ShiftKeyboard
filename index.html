@@ -19,7 +19,14 @@ textarea{flex:1;min-height:80px;width:100%;resize:none;border-radius:10px;border
 .led i{width:9px;height:9px;border-radius:50%;background:#444;box-shadow:inset 0 0 2px #000}
 .led.on i{background:#4ade80;box-shadow:0 0 6px #4ade80}.led.on{color:#e5e7eb}
 #kb{padding:6px 3px 8px;background:#2b2f38;border-top:1px solid #444}
-.row{display:flex;gap:3px;margin-bottom:4px}
+.row{display:flex;gap:3px;margin-bottom:4px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;-webkit-overflow-scrolling:touch}
+.row::-webkit-scrollbar{display:none}
+.row .k{flex:0 0 calc((100% - 18px)/7);height:clamp(50px,8vh,62px)}
+.row .k.p{transform:none}
+.row .k:active{background:#5d6577}
+#fn{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:6px 3px 2px;background:#2b2f38;border-top:1px solid #444}
+#fn .k{height:42px;flex:none}
+.hint{text-align:center;color:#6b7280;font-size:11px;margin:0 0 4px}
 .k{position:relative;flex:2;height:clamp(44px,7.2vh,58px);background:#4a5060;color:#fff;border-radius:6px;box-shadow:0 2px 0 #1b1e24;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;touch-action:manipulation;min-width:0}
 .k.p{background:#5d6577;transform:translateY(2px);box-shadow:none}
 .k.fn{background:#363b47;font-size:12px}
@@ -44,17 +51,18 @@ textarea{flex:1;min-height:80px;width:100%;resize:none;border-radius:10px;border
   </div>
   <textarea id="t" inputmode="none" autocomplete="off" placeholder="點擊下方鍵盤輸入…"></textarea>
 </div>
+<div id="fn"></div>
 <div id="kb"></div>
 <script>
 // [lower, shifted, zhuyin, zhuyinShifted(Chinese punct)]
 const L=(c,z)=>({c,z,t:'l'});
 const rows=[
- [['`','~','','～'],['1','!','ㄅ','！'],['2','@','ㄉ','＠'],['3','#','ˇ','＃'],['4','$','ˋ','＄'],['5','%','ㄓ','％'],['6','^','ˊ','︿'],['7','&','˙','＆'],['8','*','ㄚ','＊'],['9','(','ㄞ','（'],['0',')','ㄢ','）'],['-','_','ㄦ','＿'],['=','+','','＋'],{f:'bs',l:'⌫',w:'w15'}],
- [{f:'tab',l:'Tab',w:'w15'},L('Q','ㄆ'),L('W','ㄊ'),L('E','ㄍ'),L('R','ㄐ'),L('T','ㄔ'),L('Y','ㄗ'),L('U','ㄧ'),L('I','ㄛ'),L('O','ㄟ'),L('P','ㄣ'),['[','{','','「'],[']','}','','」'],['\\','|','','、']],
- [{f:'caps',l:'Caps',w:'w2'},L('A','ㄇ'),L('S','ㄋ'),L('D','ㄎ'),L('F','ㄑ'),L('G','ㄕ'),L('H','ㄘ'),L('J','ㄨ'),L('K','ㄜ'),L('L','ㄠ'),[';',':','ㄤ','；'],["'",'"','','『'],{f:'enter',l:'Enter',w:'w2'}],
- [{f:'shift',l:'⇧ Shift',w:'w25'},L('Z','ㄈ'),L('X','ㄌ'),L('C','ㄏ'),L('V','ㄒ'),L('B','ㄖ'),L('N','ㄙ'),L('M','ㄩ'),[',','<','ㄝ','，'],['.','>','ㄡ','。'],['/','?','ㄥ','？'],{f:'del',l:'Del',w:'w15'}],
- [{f:'mode',l:'中/英',w:'w2'},{f:'left',l:'◀',w:'w15'},{f:'space',l:'空白',w:'w6'},{f:'right',l:'▶',w:'w15'},{f:'enter',l:'⏎',w:'w2'}]
+ [['`','~','','～'],['1','!','ㄅ','！'],['2','@','ㄉ','＠'],['3','#','ˇ','＃'],['4','$','ˋ','＄'],['5','%','ㄓ','％'],['6','^','ˊ','︿'],['7','&','˙','＆'],['8','*','ㄚ','＊'],['9','(','ㄞ','（'],['0',')','ㄢ','）'],['-','_','ㄦ','＿'],['=','+','','＋']],
+ [L('Q','ㄆ'),L('W','ㄊ'),L('E','ㄍ'),L('R','ㄐ'),L('T','ㄔ'),L('Y','ㄗ'),L('U','ㄧ'),L('I','ㄛ'),L('O','ㄟ'),L('P','ㄣ'),['[','{','','「'],[']','}','','」'],['\\','|','','、']],
+ [L('A','ㄇ'),L('S','ㄋ'),L('D','ㄎ'),L('F','ㄑ'),L('G','ㄕ'),L('H','ㄘ'),L('J','ㄨ'),L('K','ㄜ'),L('L','ㄠ'),[';',':','ㄤ','；'],["'",'"','','『']],
+ [L('Z','ㄈ'),L('X','ㄌ'),L('C','ㄏ'),L('V','ㄒ'),L('B','ㄖ'),L('N','ㄙ'),L('M','ㄩ'),[',','<','ㄝ','，'],['.','>','ㄡ','。'],['/','?','ㄥ','？']],
 ];
+const fns=[['mode','中/英'],['shift','⇧ Shift'],['caps','Caps'],['tab','Tab'],['enter','Enter'],['left','◀'],['right','▶'],['space','空白'],['bs','⌫'],['del','Del']];
 const t=document.getElementById('t'),kb=document.getElementById('kb');
 let shift=false,caps=false,zh=false;
 const els=[];
@@ -75,6 +83,10 @@ rows.forEach(r=>{
  });
  kb.appendChild(d);
 });
+const fnEl=document.getElementById('fn');
+fns.forEach(([f,l])=>{const b=document.createElement('div');b.className='k fn';b.dataset.f=f;b.textContent=l;els.push(b);fnEl.appendChild(b);});
+function center(){kb.querySelectorAll('.row').forEach(r=>{r.scrollLeft=(r.scrollWidth-r.clientWidth)/2;});}
+addEventListener('load',center);addEventListener('resize',center);center();
 function ins(s){
  const a=t.selectionStart,e=t.selectionEnd;
  t.setRangeText(s,a,e,'end');
@@ -111,20 +123,21 @@ function press(b){
  if(out)ins(out);
  if(shift){shift=false;upd();}
 }
-kb.addEventListener('pointerdown',e=>{
+fnEl.addEventListener('pointerdown',e=>{
  const b=e.target.closest('.k');if(!b)return;
  e.preventDefault();b.classList.add('p');
  press(b);
- let timer=null;
  if(['bs','del'].includes(b.dataset.f)){
+  let timer=null;
   const start=setTimeout(()=>{timer=setInterval(()=>press(b),60)},400);
   const stop=()=>{clearTimeout(start);clearInterval(timer);};
-  b.addEventListener('pointerup',stop,{once:true});b.addEventListener('pointerleave',stop,{once:true});b.addEventListener('pointercancel',stop,{once:true});
+  ['pointerup','pointerleave','pointercancel'].forEach(n=>b.addEventListener(n,stop,{once:true}));
  }
- const up=()=>b.classList.remove('p');
- b.addEventListener('pointerup',up,{once:true});b.addEventListener('pointerleave',up,{once:true});b.addEventListener('pointercancel',up,{once:true});
+ ['pointerup','pointerleave','pointercancel'].forEach(n=>b.addEventListener(n,()=>b.classList.remove('p'),{once:true}));
 });
-kb.addEventListener('contextmenu',e=>e.preventDefault());
+kb.addEventListener('mousedown',e=>e.preventDefault());
+kb.addEventListener('click',e=>{const b=e.target.closest('.k');if(b)press(b);});
+kb.addEventListener('contextmenu',e=>e.preventDefault());fnEl.addEventListener('contextmenu',e=>e.preventDefault());
 document.getElementById('clear').onclick=()=>{t.value='';};
 document.getElementById('copy').onclick=async e=>{
  const btn=e.currentTarget,v=t.value;
